@@ -1,7 +1,7 @@
 import { HttpApiBuilder, HttpServer } from "@effect/platform"
 import { BunHttpServer, BunRuntime } from "@effect/platform-bun"
 import { encodeHandshakeLine, Handshake } from "@starter/contracts"
-import { Console, Effect, Layer, Redacted } from "effect"
+import { Config, Console, Effect, Layer, Redacted } from "effect"
 import { SidecarConfig } from "./config"
 import { settingsRepositoryLive } from "./features/settings/settings-repository-live"
 import { ApiLive } from "./http/api"
@@ -15,9 +15,18 @@ const BunServerLive = Layer.unwrapEffect(
   })
 )
 
-const databasePath = process.env["STARTER_DATABASE_PATH"]?.trim() || ":memory:"
+const SettingsRepositoryLive = Layer.unwrapEffect(
+  Effect.gen(function* () {
+    const configuredPath = yield* Config.string("STARTER_DATABASE_PATH").pipe(
+      Config.withDefault(":memory:")
+    )
+
+    return settingsRepositoryLive(configuredPath.trim() || ":memory:")
+  })
+)
+
 const ApiWithPersistenceLive = ApiLive.pipe(
-  Layer.provide(settingsRepositoryLive(databasePath))
+  Layer.provide(SettingsRepositoryLive)
 )
 
 const HttpLive = HttpApiBuilder.serve(withBearerAuth).pipe(

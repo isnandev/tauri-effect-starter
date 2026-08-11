@@ -46,7 +46,7 @@ const isWorkspaceFolderName = (name: string) =>
 
 /** Filesystem-backed workspace operations exposed to the HTTP layer. */
 export class WorkspaceRepository extends Effect.Service<WorkspaceRepository>()(
-  "WorkspaceRepository",
+  "@starter/server/features/workspaces/workspace-repository/WorkspaceRepository",
   {
     dependencies: [BunFileSystem.layer, BunPath.layer],
     effect: Effect.gen(function* () {
@@ -81,7 +81,7 @@ export class WorkspaceRepository extends Effect.Service<WorkspaceRepository>()(
                   ? new WorkspaceDirectory({ name, path: entryPath })
                   : null
               ),
-              Effect.catchAll(() => Effect.succeed(null))
+              Effect.orElseSucceed(() => null)
             )
           },
           { concurrency: 16 }

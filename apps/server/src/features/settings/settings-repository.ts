@@ -13,7 +13,6 @@ export type SettingsRepositoryShape = {
 }
 
 /** Persistence port consumed by the HTTP layer. */
-export class SettingsRepository extends Context.Tag("SettingsRepository")<
-  SettingsRepository,
-  SettingsRepositoryShape
->() {}
+export class SettingsRepository extends Context.Tag(
+  "@starter/server/features/settings/settings-repository/SettingsRepository"
+)<SettingsRepository, SettingsRepositoryShape>() {}

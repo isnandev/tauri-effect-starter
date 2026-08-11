@@ -30,7 +30,7 @@ const readBody = (
 ): Effect.Effect<string | undefined, HttpClientError.RequestError> => {
   switch (body._tag) {
     case "Empty":
-      return Effect.succeed(undefined)
+      return Effect.as(Effect.void, undefined)
     case "Uint8Array":
       return Effect.succeed(new TextDecoder().decode(body.body))
     case "Raw":

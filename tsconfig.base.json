@@ -1,4 +1,5 @@
 {
+  "$schema": "./node_modules/@effect/tsgo/schema.json",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2023"],
@@ -11,6 +12,79 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnosticSeverity": {
+          "anyUnknownInErrorContext": "error",
+          "asyncFunction": "warning",
+          "deterministicKeys": "warning",
+          "globalConsole": "warning",
+          "globalConsoleInEffect": "warning",
+          "globalFetch": "warning",
+          "globalFetchInEffect": "warning",
+          "newPromise": "warning",
+          "processEnv": "warning",
+          "processEnvInEffect": "warning",
+          "serviceNotAsClass": "warning",
+          "strictEffectProvide": "warning"
+        },
+        "overrides": [
+          {
+            "include": ["scripts/**/*.ts"],
+            "options": {
+              "diagnosticSeverity": {
+                "asyncFunction": "off",
+                "globalConsole": "off",
+                "globalFetch": "off"
+              }
+            }
+          },
+          {
+            "include": ["apps/*/vite.config.ts"],
+            "options": {
+              "diagnosticSeverity": {
+                "processEnv": "off"
+              }
+            }
+          },
+          {
+            "include": [
+              "apps/desktop/src/features/**/*.ts",
+              "apps/desktop/src/features/**/*.tsx"
+            ],
+            "options": {
+              "diagnosticSeverity": {
+                "asyncFunction": "off"
+              }
+            }
+          },
+          {
+            "include": ["apps/desktop/src/features/window/use-window-persistence.ts"],
+            "options": {
+              "diagnosticSeverity": {
+                "newPromise": "off"
+              }
+            }
+          },
+          {
+            "include": [
+              "apps/*/test/**/*.ts",
+              "apps/*/test/**/*.tsx",
+              "apps/*/test-bun/**/*.ts",
+              "packages/*/test/**/*.ts",
+              "packages/*/test/**/*.tsx"
+            ],
+            "options": {
+              "diagnosticSeverity": {
+                "asyncFunction": "off",
+                "strictEffectProvide": "off"
+              }
+            }
+          }
+        ]
+      }
+    ],
 
     "strict": true,
     "exactOptionalPropertyTypes": true,

@@ -5,47 +5,50 @@ import { DateTime, Effect, Ref } from "effect"
  * In-memory on purpose: the starter demonstrates the seams, not a database.
  * Swap this layer for a persistent one and nothing above it changes.
  */
-export class NoteRepository extends Effect.Service<NoteRepository>()("NoteRepository", {
-  effect: Effect.gen(function* () {
-    const notes = yield* Ref.make<ReadonlyArray<Note>>([])
-    const sequence = yield* Ref.make(0)
+export class NoteRepository extends Effect.Service<NoteRepository>()(
+  "@starter/server/features/notes/note-repository/NoteRepository",
+  {
+    effect: Effect.gen(function* () {
+      const notes = yield* Ref.make<ReadonlyArray<Note>>([])
+      const sequence = yield* Ref.make(0)
 
-    const list = Ref.get(notes)
+      const list = Ref.get(notes)
 
-    const findById = Effect.fn("NoteRepository.findById")(function* (id: NoteId) {
-      const current = yield* Ref.get(notes)
-      const found = current.find((note) => note.id === id)
+      const findById = Effect.fn("NoteRepository.findById")(function* (id: NoteId) {
+        const current = yield* Ref.get(notes)
+        const found = current.find((note) => note.id === id)
 
-      return found ?? (yield* new NoteNotFound({ id }))
-    })
-
-    const create = Effect.fn("NoteRepository.create")(function* (input: CreateNote) {
-      const createdAt = yield* DateTime.now
-      const next = yield* Ref.updateAndGet(sequence, (n) => n + 1)
-      const note = new Note({
-        id: NoteId.make(`note_${next}`),
-        title: input.title,
-        body: input.body,
-        createdAt
+        return found ?? (yield* new NoteNotFound({ id }))
       })
 
-      yield* Ref.update(notes, (current) => [note, ...current])
+      const create = Effect.fn("NoteRepository.create")(function* (input: CreateNote) {
+        const createdAt = yield* DateTime.now
+        const next = yield* Ref.updateAndGet(sequence, (n) => n + 1)
+        const note = new Note({
+          id: NoteId.make(`note_${next}`),
+          title: input.title,
+          body: input.body,
+          createdAt
+        })
 
-      return note
-    })
+        yield* Ref.update(notes, (current) => [note, ...current])
 
-    const remove = Effect.fn("NoteRepository.remove")(function* (id: NoteId) {
-      const removed = yield* Ref.modify(notes, (current) => {
-        const kept = current.filter((note) => note.id !== id)
-
-        return [kept.length !== current.length, kept] as const
+        return note
       })
 
-      if (!removed) {
-        return yield* new NoteNotFound({ id })
-      }
-    })
+      const remove = Effect.fn("NoteRepository.remove")(function* (id: NoteId) {
+        const removed = yield* Ref.modify(notes, (current) => {
+          const kept = current.filter((note) => note.id !== id)
 
-    return { list, findById, create, remove } as const
-  })
-}) {}
+          return [kept.length !== current.length, kept] as const
+        })
+
+        if (!removed) {
+          return yield* new NoteNotFound({ id })
+        }
+      })
+
+      return { list, findById, create, remove } as const
+    })
+  }
+) {}
