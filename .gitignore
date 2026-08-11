@@ -1,6 +1,8 @@
 node_modules/
 dist/
 target/
+.qa/
+design-qa.md
 
 # Compiled Bun sidecar, produced by `bun run sidecar:build`
 apps/desktop/src-tauri/binaries/
