@@ -121,7 +121,7 @@ export const useWindowPersistence = (
         persistCurrentPlacement(),
         after(CLOSE_SAVE_TIMEOUT_MS)
       ])
-      await appWindow.close()
+      await appWindow.destroy()
     }
 
     const addListener = async (listener: Promise<() => void>) => {
