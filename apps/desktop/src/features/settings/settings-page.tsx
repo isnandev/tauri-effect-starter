@@ -255,3 +255,6 @@ export function SettingsPage({
     </div>
   )
 }
+
+export { SettingsModal } from "./settings-modal"
+

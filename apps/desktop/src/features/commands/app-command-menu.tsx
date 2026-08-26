@@ -37,7 +37,8 @@ export function AppCommandMenu({
   selectedWorkspace,
   onOpenChange,
   onSelectWorkspace,
-  onCreateWorkspace
+  onCreateWorkspace,
+  onOpenSettings
 }: {
   readonly open: boolean
   readonly workspaceState: WorkspacesState
@@ -45,6 +46,7 @@ export function AppCommandMenu({
   readonly onOpenChange: (open: boolean) => void
   readonly onSelectWorkspace: (workspace: Workspace) => void
   readonly onCreateWorkspace: () => void
+  readonly onOpenSettings?: (() => void) | undefined
 }) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -100,7 +102,18 @@ export function AppCommandMenu({
             <SquareTerminal aria-hidden="true" />
             Output
           </CommandItem>
-          <CommandItem value="settings preferences" onSelect={() => run(() => navigateTo("#settings"))}>
+          <CommandItem
+            value="settings preferences"
+            onSelect={() =>
+              run(() => {
+                if (onOpenSettings) {
+                  onOpenSettings()
+                } else {
+                  navigateTo("#settings")
+                }
+              })
+            }
+          >
             <Settings2 aria-hidden="true" />
             Settings
           </CommandItem>

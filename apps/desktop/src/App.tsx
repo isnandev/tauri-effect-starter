@@ -5,12 +5,12 @@ import {
   type WorkspaceId
 } from "@starter/contracts"
 import { Moon, Sun } from "lucide-react"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { AppCommandMenu } from "@/features/commands/app-command-menu"
 import { NotesPage } from "@/features/notes/notes-page"
-import { SettingsPage } from "@/features/settings/settings-page"
+import { SettingsModal } from "@/features/settings/settings-modal"
 import { useAppSettings } from "@/features/settings/use-app-settings"
 import { AppBreadcrumb } from "@/features/shell/app-breadcrumb"
 import { AppShell } from "@/features/shell/app-shell"
@@ -75,6 +75,24 @@ export default function App() {
   )
   const [commandMenuOpen, setCommandMenuOpen] = useState(false)
   const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false)
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false)
+
+  useEffect(() => {
+    if (location.activeSection === "settings") {
+      setSettingsModalOpen(true)
+    }
+  }, [location.activeSection])
+
+  const openSettings = useCallback(() => {
+    setSettingsModalOpen(true)
+  }, [])
+
+  const handleSettingsOpenChange = useCallback((open: boolean) => {
+    setSettingsModalOpen(open)
+    if (!open && window.location.hash === "#settings") {
+      window.history.replaceState(null, "", "#overview")
+    }
+  }, [])
 
   const openWorkspaceCreation = useCallback(() => {
     workspaces.clearActionError()
@@ -99,9 +117,11 @@ export default function App() {
         settingsReady={settingsReady}
         workspaceState={workspaces.state}
         selectedWorkspace={workspaces.selectedWorkspace}
+        settingsOpen={settingsModalOpen}
         onSelectWorkspace={workspaces.select}
         onOpenCommandMenu={() => setCommandMenuOpen(true)}
         onCreateWorkspace={openWorkspaceCreation}
+        onOpenSettings={openSettings}
         onSidebarPreferencesChange={persistSidebar}
         header={
           <TitleBar leading={<AppBreadcrumb activeSection={location.activeSection} />}>
@@ -124,19 +144,7 @@ export default function App() {
           </TitleBar>
         }
       >
-        {location.view === "settings" ? (
-          <SettingsPage
-            resolvedTheme={theme.theme}
-            themePreference={theme.preference}
-            settings={settings}
-            saveError={appSettings.saveError}
-            onThemePreferenceChange={theme.setPreference}
-            onSettingChange={appSettings.update}
-            onReset={appSettings.resetPreferences}
-          />
-        ) : (
-          <NotesPage />
-        )}
+        <NotesPage />
       </AppShell>
 
       <AppCommandMenu
@@ -146,6 +154,7 @@ export default function App() {
         onOpenChange={setCommandMenuOpen}
         onSelectWorkspace={workspaces.select}
         onCreateWorkspace={openWorkspaceCreation}
+        onOpenSettings={openSettings}
       />
 
       <WorkspaceCreateModal
@@ -154,6 +163,18 @@ export default function App() {
         actionError={workspaces.actionError}
         onOpenChange={setWorkspaceModalOpen}
         onCreate={workspaces.create}
+      />
+
+      <SettingsModal
+        open={settingsModalOpen}
+        onOpenChange={handleSettingsOpenChange}
+        resolvedTheme={theme.theme}
+        themePreference={theme.preference}
+        settings={settings}
+        saveError={appSettings.saveError}
+        onThemePreferenceChange={theme.setPreference}
+        onSettingChange={appSettings.update}
+        onReset={appSettings.resetPreferences}
       />
     </div>
   )

@@ -24,27 +24,31 @@ export function AppShell({
   settingsReady,
   workspaceState,
   selectedWorkspace,
+  settingsOpen = false,
   onSelectWorkspace,
   onOpenCommandMenu,
   onCreateWorkspace,
+  onOpenSettings,
   onSidebarPreferencesChange,
   header,
   children
 }: {
-  activeSection: AppSection
-  autoCollapseSidebar: boolean
-  sidebarBackgroundOpacity: number
-  sidebarWidth: number
-  sidebarCollapsed: boolean
-  settingsReady: boolean
-  workspaceState: WorkspacesState
-  selectedWorkspace: Workspace | null
-  onSelectWorkspace: (workspace: Workspace) => void
-  onOpenCommandMenu: () => void
-  onCreateWorkspace: () => void
-  onSidebarPreferencesChange: (preferences: SidebarPreferences) => void
-  header: ReactNode
-  children: ReactNode
+  readonly activeSection: AppSection
+  readonly autoCollapseSidebar: boolean
+  readonly sidebarBackgroundOpacity: number
+  readonly sidebarWidth: number
+  readonly sidebarCollapsed: boolean
+  readonly settingsReady: boolean
+  readonly workspaceState: WorkspacesState
+  readonly selectedWorkspace: Workspace | null
+  readonly settingsOpen?: boolean | undefined
+  readonly onSelectWorkspace: (workspace: Workspace) => void
+  readonly onOpenCommandMenu: () => void
+  readonly onCreateWorkspace: () => void
+  readonly onOpenSettings?: (() => void) | undefined
+  readonly onSidebarPreferencesChange: (preferences: SidebarPreferences) => void
+  readonly header: ReactNode
+  readonly children: ReactNode
 }) {
   const sidebar = useSidebar(
     autoCollapseSidebar,
@@ -68,9 +72,11 @@ export function AppShell({
         dragging={sidebar.dragging}
         workspaceState={workspaceState}
         selectedWorkspace={selectedWorkspace}
+        settingsOpen={settingsOpen}
         onSelectWorkspace={onSelectWorkspace}
         onOpenCommandMenu={onOpenCommandMenu}
         onCreateWorkspace={onCreateWorkspace}
+        onOpenSettings={onOpenSettings}
         onToggle={sidebar.toggle}
       />
 

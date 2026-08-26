@@ -94,22 +94,26 @@ export function Sidebar({
   dragging,
   workspaceState,
   selectedWorkspace,
+  settingsOpen = false,
   onSelectWorkspace,
   onOpenCommandMenu,
   onCreateWorkspace,
+  onOpenSettings,
   onToggle
 }: {
-  activeSection: AppSection
-  backgroundOpacity: number
-  width: number
-  collapsed: boolean
-  dragging: boolean
-  workspaceState: WorkspacesState
-  selectedWorkspace: Workspace | null
-  onSelectWorkspace: (workspace: Workspace) => void
-  onOpenCommandMenu: () => void
-  onCreateWorkspace: () => void
-  onToggle: () => void
+  readonly activeSection: AppSection
+  readonly backgroundOpacity: number
+  readonly width: number
+  readonly collapsed: boolean
+  readonly dragging: boolean
+  readonly workspaceState: WorkspacesState
+  readonly selectedWorkspace: Workspace | null
+  readonly settingsOpen?: boolean | undefined
+  readonly onSelectWorkspace: (workspace: Workspace) => void
+  readonly onOpenCommandMenu: () => void
+  readonly onCreateWorkspace: () => void
+  readonly onOpenSettings?: (() => void) | undefined
+  readonly onToggle: () => void
 }) {
   const sidebarStyle = {
     width: `${width}px`,
@@ -213,11 +217,38 @@ export function Sidebar({
         </div>
 
         <div className="mt-auto">
-          <NavItemLink
-            item={SETTINGS_ITEM}
-            active={activeSection === "settings"}
-            collapsed={collapsed}
-          />
+          {onOpenSettings ? (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              title={collapsed ? "Settings" : undefined}
+              aria-label={collapsed ? "Settings" : undefined}
+              aria-haspopup="dialog"
+              aria-expanded={settingsOpen}
+              className={cn(
+                "flex h-[34px] w-full items-center gap-2.5 rounded-sm px-2.5 text-label transition-colors",
+                collapsed && "justify-center px-0",
+                settingsOpen || activeSection === "settings"
+                  ? "bg-surface font-medium text-primary"
+                  : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+              )}
+            >
+              <Settings2 className="size-4 shrink-0" aria-hidden="true" />
+              {!collapsed && <span className="truncate">Settings</span>}
+              {!collapsed && (settingsOpen || activeSection === "settings") && (
+                <span
+                  className="ml-auto size-1.5 shrink-0 rounded-full bg-lime"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          ) : (
+            <NavItemLink
+              item={SETTINGS_ITEM}
+              active={activeSection === "settings"}
+              collapsed={collapsed}
+            />
+          )}
         </div>
       </nav>
     </aside>
