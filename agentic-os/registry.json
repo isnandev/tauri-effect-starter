@@ -1,0 +1,9 @@
+{
+  "api_version": "agentic.os/project-marker/v1",
+  "project_id": "project_74124ed8-c1b5-43cd-8eb6-1b05f558db19",
+  "slug": "tauri-effect-starter",
+  "category": [
+    "frontend",
+    "architecture"
+  ]
+}
