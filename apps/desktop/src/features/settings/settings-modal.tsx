@@ -19,9 +19,9 @@ import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import {
-  CenterMorphModal,
-  CenterMorphModalContent
-} from "@/components/motion/center-morph-modal"
+  MotionModal,
+  MotionModalContent
+} from "@/components/motion/motion-modal"
 import { Switch } from "@/components/motion/switch"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -95,8 +95,8 @@ export function SettingsModal({
   readonly onReset: () => void
 }) {
   return (
-    <CenterMorphModal open={open} onOpenChange={onOpenChange}>
-      <CenterMorphModalContent
+    <MotionModal open={open} onOpenChange={onOpenChange}>
+      <MotionModalContent
         ariaLabel="Settings"
         ariaDescribedBy="settings-modal-description"
         className="max-w-[620px]"
@@ -261,7 +261,7 @@ export function SettingsModal({
             Done
           </Button>
         </div>
-      </CenterMorphModalContent>
-    </CenterMorphModal>
+      </MotionModalContent>
+    </MotionModal>
   )
 }

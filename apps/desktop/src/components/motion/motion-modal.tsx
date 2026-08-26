@@ -16,29 +16,30 @@ import {
 } from "react"
 import { createPortal } from "react-dom"
 
-import { EASE_OUT } from "@/lib/ease"
+import { EASE_OUT, SPRING_PANEL } from "@/lib/ease"
 import { PresenceGate } from "@/lib/presence-gate"
 import { cn } from "@/lib/utils"
 
-type CenterMorphModalContextValue = {
+type MotionModalContextValue = {
   readonly open: boolean
   readonly setOpen: (open: boolean) => void
   readonly triggerId: string
   readonly contentId: string
+  readonly titleId: string
+  readonly descriptionId: string
 }
 
-const CenterMorphModalContext =
-  createContext<CenterMorphModalContextValue | null>(null)
+const MotionModalContext = createContext<MotionModalContextValue | null>(null)
 
-function useCenterMorphModalContext(component: string) {
-  const context = useContext(CenterMorphModalContext)
+function useMotionModalContext(component: string) {
+  const context = useContext(MotionModalContext)
   if (!context) {
-    throw new Error(`${component} must be used within <CenterMorphModal>`)
+    throw new Error(`${component} must be used within <MotionModal>`)
   }
   return context
 }
 
-export interface CenterMorphModalProps {
+export interface MotionModalProps {
   readonly children: ReactNode
   /** Controlled open state. */
   readonly open?: boolean | undefined
@@ -48,15 +49,15 @@ export interface CenterMorphModalProps {
 }
 
 /**
- * A modal whose full-size surface unfolds outward from its exact center.
+ * A modal with spring-driven scale & fade entrance and exit transitions.
  * Supports controlled and uncontrolled state through composable primitives.
  */
-export function CenterMorphModal({
+export function MotionModal({
   children,
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange
-}: CenterMorphModalProps) {
+}: MotionModalProps) {
   const id = useId()
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
   const controlled = controlledOpen !== undefined
@@ -70,32 +71,32 @@ export function CenterMorphModal({
     [controlled, onOpenChange]
   )
 
-  const value = useMemo<CenterMorphModalContextValue>(
+  const value = useMemo<MotionModalContextValue>(
     () => ({
       open,
       setOpen,
       triggerId: `${id}-trigger`,
-      contentId: `${id}-content`
+      contentId: `${id}-content`,
+      titleId: `${id}-title`,
+      descriptionId: `${id}-description`
     }),
     [id, open, setOpen]
   )
 
   return (
-    <CenterMorphModalContext.Provider value={value}>
+    <MotionModalContext.Provider value={value}>
       {children}
-    </CenterMorphModalContext.Provider>
+    </MotionModalContext.Provider>
   )
 }
 
-export interface CenterMorphModalTriggerProps {
+export interface MotionModalTriggerProps {
   readonly children: ReactElement
 }
 
 /** Wraps one interactive element and opens or closes the modal. */
-export function CenterMorphModalTrigger({
-  children
-}: CenterMorphModalTriggerProps) {
-  const context = useCenterMorphModalContext("CenterMorphModalTrigger")
+export function MotionModalTrigger({ children }: MotionModalTriggerProps) {
+  const context = useMotionModalContext("MotionModalTrigger")
   if (!isValidElement(children)) return children
 
   const child = children as ReactElement<Record<string, unknown>>
@@ -115,15 +116,13 @@ export function CenterMorphModalTrigger({
   })
 }
 
-export interface CenterMorphModalCloseProps {
+export interface MotionModalCloseProps {
   readonly children: ReactElement
 }
 
 /** Wraps one interactive element and closes the modal. */
-export function CenterMorphModalClose({
-  children
-}: CenterMorphModalCloseProps) {
-  const context = useCenterMorphModalContext("CenterMorphModalClose")
+export function MotionModalClose({ children }: MotionModalCloseProps) {
+  const context = useMotionModalContext("MotionModalClose")
   if (!isValidElement(children)) return children
 
   const child = children as ReactElement<Record<string, unknown>>
@@ -139,10 +138,10 @@ export function CenterMorphModalClose({
   })
 }
 
-export interface CenterMorphModalContentProps {
+export interface MotionModalContentProps {
   readonly children: ReactNode
   /** Accessible name announced by screen readers. */
-  readonly ariaLabel: string
+  readonly ariaLabel?: string | undefined
   /** Optional id of descriptive content inside the modal. */
   readonly ariaDescribedBy?: string | undefined
   /** Close on Escape or backdrop press. Default true. */
@@ -163,15 +162,6 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])'
 ].join(",")
 
-const CENTER_FOLDED_CLIP = "inset(48% 48% 48% 48% round 24px)"
-const CENTER_OPEN_CLIP = "inset(0% 0% 0% 0% round 16px)"
-
-const CENTER_UNFOLD_EASE = [0.2, 0, 0.2, 1] as const
-const CENTER_UNFOLD_TRANSITION = {
-  duration: 0.38,
-  ease: CENTER_UNFOLD_EASE
-} as const
-
 function getFocusableElements(root: HTMLElement | null): HTMLElement[] {
   if (!root) return []
   return Array.from(
@@ -179,7 +169,7 @@ function getFocusableElements(root: HTMLElement | null): HTMLElement[] {
   ).filter((element) => element.tabIndex >= 0)
 }
 
-export function CenterMorphModalContent({
+export function MotionModalContent({
   children,
   ariaLabel,
   ariaDescribedBy,
@@ -188,16 +178,24 @@ export function CenterMorphModalContent({
   closeButtonLabel = "Close dialog",
   className,
   backdropClassName
-}: CenterMorphModalContentProps) {
-  const context = useCenterMorphModalContext("CenterMorphModalContent")
+}: MotionModalContentProps) {
+  const context = useMotionModalContext("MotionModalContent")
   const reduce = useReducedMotion() ?? false
   const [mounted, setMounted] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
+  const previousActiveElementRef = useRef<HTMLElement | null>(null)
 
-  useEffect(() => setMounted(true), [])
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     if (!context.open) return
+
+    previousActiveElementRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
@@ -240,7 +238,11 @@ export function CenterMorphModalContent({
       cancelAnimationFrame(focusFrame)
       window.removeEventListener("keydown", onKeyDown)
       document.body.style.overflow = previousOverflow
-      document.getElementById(context.triggerId)?.focus()
+
+      const restoreTarget =
+        document.getElementById(context.triggerId) ??
+        previousActiveElementRef.current
+      restoreTarget?.focus()
     }
   }, [context, dismissible])
 
@@ -252,93 +254,97 @@ export function CenterMorphModalContent({
         <PresenceGate>
           {({ isPresent, gate }) => (
             <>
-              <motion.button
-                type="button"
-                aria-label="Dismiss modal"
-                tabIndex={-1}
-                disabled={!dismissible}
+              {/* Backdrop */}
+              <motion.div
+                aria-hidden="true"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 {...gate}
                 transition={{
-                  duration: reduce ? 0.05 : 0.25,
+                  duration: reduce ? 0.05 : 0.22,
                   ease: EASE_OUT
                 }}
-                onClick={() => context.setOpen(false)}
+                onClick={() => {
+                  if (dismissible) context.setOpen(false)
+                }}
                 className={cn(
-                  "pointer-events-auto fixed inset-0 z-50 h-full w-full cursor-default bg-black/40 backdrop-blur-xs",
+                  "pointer-events-auto fixed inset-0 z-50 bg-black/40 backdrop-blur-xs",
                   backdropClassName
                 )}
               />
 
+              {/* Centered Scroll Viewport */}
               <div
                 inert={!isPresent}
-                className="pointer-events-none fixed inset-4 z-50 flex items-center justify-center overflow-y-auto"
+                className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6"
               >
-                <div className="flex w-full flex-col items-center py-6">
-                  <motion.div
-                    ref={panelRef}
-                    id={context.contentId}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={ariaLabel}
-                    aria-describedby={ariaDescribedBy}
-                    tabIndex={-1}
-                    initial={
-                      reduce
-                        ? { opacity: 0, scale: 0.98 }
-                        : { opacity: 1, clipPath: CENTER_FOLDED_CLIP }
-                    }
-                    animate={
-                      reduce
-                        ? { opacity: 1, scale: 1 }
-                        : { opacity: 1, clipPath: CENTER_OPEN_CLIP }
-                    }
-                    exit={
-                      reduce
-                        ? { opacity: 0, scale: 0.98 }
-                        : { opacity: 1, clipPath: CENTER_FOLDED_CLIP }
-                    }
-                    {...gate}
-                    transition={
-                      reduce
-                        ? { duration: 0.12, ease: EASE_OUT }
-                        : CENTER_UNFOLD_TRANSITION
-                    }
-                    className={cn(
-                      "pointer-events-auto relative flex max-h-[calc(100vh-3rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-[0_16px_40px_rgba(0,0,0,0.18)] outline-none will-change-[clip-path]",
-                      className
-                    )}
-                  >
-                    {children}
-
-                    {showCloseButton ? (
-                      <motion.button
-                        type="button"
-                        aria-label={closeButtonLabel}
-                        onClick={() => context.setOpen(false)}
-                        initial={
-                          reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }
-                        }
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{
+                <motion.div
+                  ref={panelRef}
+                  id={context.contentId}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={ariaLabel}
+                  aria-describedby={ariaDescribedBy}
+                  tabIndex={-1}
+                  initial={
+                    reduce
+                      ? { opacity: 0, scale: 0.98 }
+                      : { opacity: 0, scale: 0.94, y: 10 }
+                  }
+                  animate={
+                    reduce
+                      ? { opacity: 1, scale: 1 }
+                      : { opacity: 1, scale: 1, y: 0 }
+                  }
+                  exit={
+                    reduce
+                      ? { opacity: 0, scale: 0.98, transition: { duration: 0.08 } }
+                      : {
                           opacity: 0,
-                          scale: reduce ? 1 : 0.88,
-                          transition: { duration: 0.1, ease: EASE_OUT }
-                        }}
-                        transition={{
-                          delay: reduce ? 0 : 0.12,
-                          duration: reduce ? 0.1 : 0.18,
-                          ease: EASE_OUT
-                        }}
-                        className="absolute right-4 top-4 z-10 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <X className="size-4" aria-hidden="true" />
-                      </motion.button>
-                    ) : null}
-                  </motion.div>
-                </div>
+                          scale: 0.96,
+                          y: 8,
+                          transition: { duration: 0.16, ease: EASE_OUT }
+                        }
+                  }
+                  {...gate}
+                  transition={
+                    reduce
+                      ? { duration: 0.1, ease: EASE_OUT }
+                      : SPRING_PANEL
+                  }
+                  className={cn(
+                    "pointer-events-auto relative flex max-h-[calc(100vh-3rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-[0_16px_40px_rgba(0,0,0,0.18)] outline-none",
+                    className
+                  )}
+                >
+                  {children}
+
+                  {showCloseButton ? (
+                    <motion.button
+                      type="button"
+                      aria-label={closeButtonLabel}
+                      onClick={() => context.setOpen(false)}
+                      initial={
+                        reduce ? { opacity: 0 } : { opacity: 0, scale: 0.85 }
+                      }
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{
+                        opacity: 0,
+                        scale: reduce ? 1 : 0.9,
+                        transition: { duration: 0.1, ease: EASE_OUT }
+                      }}
+                      transition={{
+                        delay: reduce ? 0 : 0.08,
+                        duration: reduce ? 0.08 : 0.16,
+                        ease: EASE_OUT
+                      }}
+                      className="absolute right-4 top-4 z-10 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </motion.button>
+                  ) : null}
+                </motion.div>
               </div>
             </>
           )}
