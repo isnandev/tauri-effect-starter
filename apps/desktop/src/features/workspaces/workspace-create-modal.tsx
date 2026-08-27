@@ -3,7 +3,7 @@ import {
   WORKSPACE_NAME_MAX_LENGTH,
   type Workspace
 } from "@starter/contracts"
-import { CircleAlert, FolderPlus, LoaderCircle } from "lucide-react"
+import { CircleAlert, FolderPlus, LoaderCircle } from "@/components/icons"
 import { type FormEvent, useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"

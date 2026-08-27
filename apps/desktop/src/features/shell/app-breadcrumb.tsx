@@ -1,4 +1,4 @@
-import { ChevronRight, Waypoints } from "lucide-react"
+import { ChevronRight, Waypoints } from "@/components/icons"
 
 import { APP_SECTION_LABELS, type AppSection } from "./use-app-view"
 

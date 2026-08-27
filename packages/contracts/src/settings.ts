@@ -4,7 +4,7 @@ import { WorkspaceId } from "./workspace"
 
 export const SIDEBAR_BACKGROUND_OPACITY_MIN = 40
 export const SIDEBAR_BACKGROUND_OPACITY_MAX = 80
-export const SIDEBAR_WIDTH_MIN = 232
+export const SIDEBAR_WIDTH_MIN = 160
 export const SIDEBAR_WIDTH_MAX = 360
 export const WINDOW_WIDTH_MIN = 720
 export const WINDOW_HEIGHT_MIN = 540

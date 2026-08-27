@@ -1,4 +1,4 @@
-import { X } from "lucide-react"
+import { X } from "@/components/icons"
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 

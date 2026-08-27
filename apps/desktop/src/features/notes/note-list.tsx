@@ -1,5 +1,5 @@
 import type { NoteId } from "@starter/contracts"
-import { CircleAlert, Trash2 } from "lucide-react"
+import { CircleAlert, Trash2 } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { formatTimestamp } from "@/lib/format"
 import type { NotesState } from "./use-notes"

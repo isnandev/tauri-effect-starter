@@ -7,12 +7,12 @@ import type { KeyboardEvent, PointerEvent } from "react"
 
 export const SIDEBAR = {
   collapsedWidth: 56,
-  defaultWidth: 272,
+  defaultWidth: 240,
   minWidth: SIDEBAR_WIDTH_MIN,
   maxWidth: SIDEBAR_WIDTH_MAX
 } as const
 
-const COMPACT_WINDOW_QUERY = "(max-width: 899px)"
+const COMPACT_WINDOW_QUERY = "(max-width: 799px)"
 
 export type SidebarPreferences = {
   readonly width: number
@@ -88,32 +88,52 @@ export const useSidebar = (
 
   const toggle = useCallback(() => {
     applyPreferences(
-      { ...prefsRef.current, collapsed: !prefsRef.current.collapsed },
+      {
+        width:
+          prefsRef.current.width >= SIDEBAR.minWidth
+            ? prefsRef.current.width
+            : SIDEBAR.defaultWidth,
+        collapsed: !prefsRef.current.collapsed
+      },
       true
     )
   }, [applyPreferences])
 
-  const setWidth = useCallback(
-    (next: number, persist: boolean) => {
-      applyPreferences(
-        {
-          ...prefsRef.current,
-          collapsed: false,
-          width: clampWidth(next)
-        },
-        persist
-      )
+  const setDragWidth = useCallback(
+    (rawWidth: number, persist: boolean) => {
+      if (rawWidth <= SIDEBAR.minWidth) {
+        applyPreferences(
+          {
+            width:
+              prefsRef.current.width >= SIDEBAR.minWidth
+                ? prefsRef.current.width
+                : SIDEBAR.defaultWidth,
+            collapsed: true
+          },
+          persist
+        )
+      } else {
+        applyPreferences(
+          {
+            width: clampWidth(rawWidth),
+            collapsed: false
+          },
+          persist
+        )
+      }
     },
     [applyPreferences]
   )
 
   const startResize = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
-      if (prefsRef.current.collapsed || dragStart.current !== null) return
+      if (dragStart.current !== null) return
 
       dragStart.current = {
         pointerX: event.clientX,
-        width: prefsRef.current.width
+        width: prefsRef.current.collapsed
+          ? SIDEBAR.collapsedWidth
+          : prefsRef.current.width
       }
       setDragging(true)
       event.currentTarget.setPointerCapture(event.pointerId)
@@ -121,30 +141,40 @@ export const useSidebar = (
     []
   )
 
-  const resize = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    const start = dragStart.current
-    if (start === null) return
+  const resize = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      const start = dragStart.current
+      if (start === null) return
 
-    setWidth(start.width + (event.clientX - start.pointerX), false)
-  }, [setWidth])
+      setDragWidth(start.width + (event.clientX - start.pointerX), false)
+    },
+    [setDragWidth]
+  )
 
-  const endResize = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    const start = dragStart.current
-    if (start === null) return
+  const endResize = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      const start = dragStart.current
+      if (start === null) return
 
-    dragStart.current = null
-    setDragging(false)
-    setWidth(start.width + (event.clientX - start.pointerX), true)
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }, [setWidth])
+      const finalWidth = start.width + (event.clientX - start.pointerX)
+      dragStart.current = null
+      setDragging(false)
+      setDragWidth(finalWidth, true)
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+    },
+    [setDragWidth]
+  )
 
   const nudge = useCallback(
     (delta: number) => {
-      setWidth(prefsRef.current.width + delta, true)
+      const currentWidth = prefsRef.current.collapsed
+        ? SIDEBAR.collapsedWidth
+        : prefsRef.current.width
+      setDragWidth(currentWidth + delta, true)
     },
-    [setWidth]
+    [setDragWidth]
   )
 
   const onDividerKeyDown = useCallback(

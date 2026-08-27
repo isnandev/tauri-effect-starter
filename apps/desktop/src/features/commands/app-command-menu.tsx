@@ -8,7 +8,7 @@ import {
   Settings2,
   SquareTerminal,
   Waypoints
-} from "lucide-react"
+} from "@/components/icons"
 import { useEffect } from "react"
 
 import {

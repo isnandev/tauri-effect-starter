@@ -1,4 +1,4 @@
-import { ChevronRight, CircleAlert, FileText, Waypoints } from "lucide-react"
+import { ChevronRight, CircleAlert, FileText, Waypoints } from "@/components/icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"

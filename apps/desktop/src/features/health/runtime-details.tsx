@@ -1,4 +1,4 @@
-import { Boxes, Cable, Database } from "lucide-react"
+import { Boxes, Cable, Database } from "@/components/icons"
 
 import { SidecarStatus } from "./sidecar-status"
 import type { SidecarHealthState } from "./use-sidecar-health"

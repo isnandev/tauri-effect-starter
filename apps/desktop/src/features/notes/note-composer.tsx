@@ -1,5 +1,5 @@
 import { CreateNote, NOTE_BODY_MAX_LENGTH, NOTE_TITLE_MAX_LENGTH } from "@starter/contracts"
-import { Plus } from "lucide-react"
+import { Plus } from "@/components/icons"
 import { type FormEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

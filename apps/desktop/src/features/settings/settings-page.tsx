@@ -13,9 +13,9 @@ import {
   PanelLeftClose,
   RotateCcw,
   Settings2,
-  Sun
-} from "lucide-react"
-import type { LucideIcon } from "lucide-react"
+  Sun,
+  type OctoIcon as LucideIcon
+} from "@/components/icons"
 import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"

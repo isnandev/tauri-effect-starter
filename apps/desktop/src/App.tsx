@@ -4,15 +4,12 @@ import {
   type ThemePreference,
   type WorkspaceId
 } from "@starter/contracts"
-import { Moon, Sun } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { Button } from "@/components/ui/button"
 import { AppCommandMenu } from "@/features/commands/app-command-menu"
-import { NotesPage } from "@/features/notes/notes-page"
+import { AnalyticsDashboard } from "@/features/analytics/analytics-dashboard"
 import { SettingsModal } from "@/features/settings/settings-modal"
 import { useAppSettings } from "@/features/settings/use-app-settings"
-import { AppBreadcrumb } from "@/features/shell/app-breadcrumb"
 import { AppShell } from "@/features/shell/app-shell"
 import { useAppView } from "@/features/shell/use-app-view"
 import { useTheme } from "@/features/theme/use-theme"
@@ -100,7 +97,7 @@ export default function App() {
   }, [workspaces.clearActionError])
 
   return (
-    <div className="h-screen overflow-hidden bg-transparent">
+    <div className="h-screen overflow-hidden bg-background">
       <a
         href="#main-content"
         className="fixed left-3 top-3 z-50 -translate-y-20 rounded-full bg-primary px-4 py-2 text-label text-primary-foreground transition-transform focus:translate-y-0"
@@ -122,29 +119,10 @@ export default function App() {
         onOpenCommandMenu={() => setCommandMenuOpen(true)}
         onCreateWorkspace={openWorkspaceCreation}
         onOpenSettings={openSettings}
-        onSidebarPreferencesChange={persistSidebar}
-        header={
-          <TitleBar leading={<AppBreadcrumb activeSection={location.activeSection} />}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={theme.toggle}
-              aria-label={
-                theme.theme === "light"
-                  ? "Switch to dark theme"
-                  : "Switch to light theme"
-              }
-            >
-              {theme.theme === "light" ? (
-                <Moon aria-hidden="true" />
-              ) : (
-                <Sun aria-hidden="true" />
-              )}
-            </Button>
-          </TitleBar>
-        }
+        onPreferencesChange={persistSidebar}
+        header={<TitleBar title="Analytics" />}
       >
-        <NotesPage />
+        <AnalyticsDashboard />
       </AppShell>
 
       <AppCommandMenu

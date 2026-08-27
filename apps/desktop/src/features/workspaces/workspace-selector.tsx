@@ -1,5 +1,5 @@
 import type { Workspace } from "@starter/contracts"
-import { Check, ChevronDown, FolderPlus, Waypoints } from "lucide-react"
+import { Check, ChevronDown, FolderPlus, Waypoints } from "@/components/icons"
 import { useState } from "react"
 import { Popover } from "radix-ui"
 

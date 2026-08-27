@@ -1,5 +1,5 @@
 import { Command as CommandPrimitive } from "cmdk"
-import { Search } from "lucide-react"
+import { Search } from "@/components/icons"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"

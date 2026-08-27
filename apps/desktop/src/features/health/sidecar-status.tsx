@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react"
+import { CircleAlert, CircleCheck, LoaderCircle } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
 import type { SidecarHealthState } from "./use-sidecar-health"
 
