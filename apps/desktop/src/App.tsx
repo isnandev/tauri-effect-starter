@@ -120,7 +120,13 @@ export default function App() {
         onCreateWorkspace={openWorkspaceCreation}
         onOpenSettings={openSettings}
         onPreferencesChange={persistSidebar}
-        header={<TitleBar title="Analytics" />}
+        header={
+          <TitleBar
+            title="Analytics"
+            theme={theme.theme}
+            onToggleTheme={theme.toggle}
+          />
+        }
       >
         <AnalyticsDashboard />
       </AppShell>

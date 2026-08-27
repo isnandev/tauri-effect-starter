@@ -93,7 +93,7 @@ export function AppShell({
           "before:absolute before:inset-y-0 before:left-0 before:w-px before:transition-colors",
           sidebar.dragging
             ? "before:bg-ring"
-            : "before:bg-border hover:before:bg-ring/50"
+            : "before:bg-transparent hover:before:bg-ring/50"
         )}
       />
 

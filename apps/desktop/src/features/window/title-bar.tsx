@@ -7,6 +7,8 @@ import {
 } from "@/components/icons"
 import type { ReactNode } from "react"
 
+import { ThemeToggle } from "@/features/theme/theme-toggle"
+import type { Theme } from "@/features/theme/use-theme"
 import { cn } from "@/lib/utils"
 import { useWindowControls } from "./use-window-controls"
 
@@ -18,9 +20,13 @@ const controlButton =
  */
 export function TitleBar({
   title = "Analytics",
+  theme = "dark",
+  onToggleTheme,
   children
 }: {
   title?: string
+  theme?: Theme
+  onToggleTheme?: () => void
   children?: ReactNode
 }) {
   const { isTauri, isMaximized, minimize, toggleMaximize, close } =
@@ -44,19 +50,12 @@ export function TitleBar({
 
       {/* Right: Actions and Controls */}
       <div className="flex items-center gap-2.5">
-        {/* Accounts button */}
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-lg border border-input bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-input-focus hover:bg-secondary-hover"
-        >
-          <div className="flex items-center gap-0.5">
-            <span className="size-1.5 rounded-full bg-sky-400" />
-            <span className="size-1.5 rounded-full bg-purple-400" />
-            <span className="size-1.5 rounded-full bg-yellow-400" />
-            <span className="size-1.5 rounded-full bg-orange-400" />
-          </div>
-          <span>Accounts</span>
-        </button>
+        {/* Theme switcher toggle button */}
+        {onToggleTheme ? (
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        ) : (
+          <ThemeToggle theme={theme} onToggle={() => {}} disabled />
+        )}
 
         {/* Refresh button */}
         <button

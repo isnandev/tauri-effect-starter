@@ -57,7 +57,7 @@ All color tokens are exact values derived from the design specification:
 - **Dimensions**: Fixed `52px` height, `#171717` surface, seamless without bottom border.
 - **Left**: Activity graph symbol + bold "Analytics" page title.
 - **Right Action Group**:
-  - *Accounts Button*: `#1f1f1f` container with 4-color dot cluster (`#38bdf8` cyan, `#a855f7` purple, `#eab308` yellow, `#f97316` orange) + "Accounts".
+  - *Theme Switcher Toggle*: Interactive toggle switch button (`ThemeToggle`) with Sun (`#f59e0b` amber) and Moon (`#38bdf8` sky) indicators and spring physics sliding thumb.
   - *Refresh Button*: `#1f1f1f` container with `RefreshCw` icon + "Refresh".
   - *Save as Report*: High-contrast solid white button (`bg-white text-black font-semibold text-xs rounded-lg`).
   - *Native Window Controls*: Minimize, Maximize/Restore, Close controls integrated for frameless desktop runtime.
@@ -81,11 +81,16 @@ All color tokens are exact values derived from the design specification:
 ### C. Row 2: Sales Over Time & Sales Breakdown
 - 12-column grid (`8 cols` left, `4 cols` right).
 - **Total Sales Over Time (Left)**:
-  - Metric readout: `$168,920`.
-  - Y-axis (`20k`, `15k`, `10k`, `5k`, `0`) with horizontal guide lines (`#222222`).
-  - Dual curves: Solid `#509df6` line + dashed `#2e5b88` comparison line.
-  - X-axis date intervals: `Jul 1`, `Jul 7`, `Jul 14`, `Jul 21`, `Jul 28`.
-  - Centered Legend: `• Jul 24, 2026` (solid blue) and `• Jul 23, 2026` (muted blue).
+  - Metric Header & Timeline: `Total sales over time` with timeline range `May 2 – Jul 19`.
+  - Mode Switch: Segmented `Bars` / `Area` view controller.
+  - Multi-Layered Chart Canvas:
+    - Right-aligned Y-axis (`100`, `50`, `0`) with horizontal guide lines (`#262626`).
+    - Slender Needle Bars: High-density vertical needle bars representing periodic values with rounded caps.
+    - Smooth Spline Overlay: `#509df6` Primary Chart Blue curve (`var(--chart-1)`).
+    - Area Mode: Smooth `#509df6` gradient fill fading to transparent.
+    - Active Pin Needle: Highlighted `#509df6` needle with top square handle marker.
+    - Interactive Pinned Tooltip: Elevated floating popover displaying pinned date, bounce rate/metric, top referrer details (`lexingtonthemes.com` / 312 visits), and event tag (`#ea7800` orange note tag with edit/delete actions).
+  - Legend: `■ Bounce rate` (Muted needle bar), `■ Revenue` (solid blue `#509df6`), and `■ Notes` (orange `#ea7800`).
 - **Total Sales Breakdown (Right)**:
   - 8 row entries with interactive `#4994e3` blue links, currency amounts, and sparklines:
     - Gross sales (`$26,650` + green sparkline)

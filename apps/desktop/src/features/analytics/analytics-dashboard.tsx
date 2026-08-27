@@ -4,6 +4,7 @@ import {
   Globe,
   Settings2
 } from "@/components/icons"
+import { SalesOverTimeChart } from "./sales-over-time-chart"
 import { useState } from "react"
 
 // Mini vertical bar sparkline for KPI cards
@@ -193,86 +194,8 @@ export function AnalyticsDashboard() {
       {/* Row 2: Sales Over Time & Sales Breakdown */}
       <div className="mt-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-12">
         {/* Total sales over time chart (8 cols) */}
-        <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-4.5 lg:col-span-8">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Globe className="size-3.5 text-muted-subtle" />
-              <span>Total sales over time</span>
-            </div>
-            <div className="mt-2 text-xl font-bold tracking-tight text-foreground">
-              $168,920
-            </div>
-          </div>
-
-          {/* SVG Line Chart */}
-          <div className="mt-3 w-full">
-            <div className="relative h-[210px] w-full">
-              {/* Y-Axis Labels */}
-              <div className="absolute inset-y-0 left-0 flex flex-col justify-between text-[10px] font-medium text-muted-faint">
-                <span>20k</span>
-                <span>15k</span>
-                <span>10k</span>
-                <span>5k</span>
-                <span className="translate-y-0.5">0</span>
-              </div>
-
-              {/* Chart Canvas */}
-              <div className="absolute inset-y-0 bottom-5 left-8 right-2 top-2">
-                <svg
-                  className="h-full w-full overflow-visible"
-                  viewBox="0 0 600 160"
-                  preserveAspectRatio="none"
-                >
-                  {/* Horizontal Grid lines */}
-                  <line x1="0" y1="5" x2="600" y2="5" stroke="var(--border-subtle)" strokeWidth="1" />
-                  <line x1="0" y1="42" x2="600" y2="42" stroke="var(--border-subtle)" strokeWidth="1" />
-                  <line x1="0" y1="80" x2="600" y2="80" stroke="var(--border-subtle)" strokeWidth="1" />
-                  <line x1="0" y1="118" x2="600" y2="118" stroke="var(--border-subtle)" strokeWidth="1" />
-                  <line x1="0" y1="155" x2="600" y2="155" stroke="var(--border-subtle)" strokeWidth="1" />
-
-                  {/* Comparison period faint dotted line */}
-                  <path
-                    d="M 0,118 L 30,117 L 60,115 L 90,114 L 120,112 L 150,110 L 180,109 L 210,107 L 240,108 L 270,106 L 300,107 L 330,112 L 360,115 L 390,116 L 420,118 L 450,117 L 480,118 L 510,119 L 540,118 L 570,116 L 600,120"
-                    fill="none"
-                    stroke="var(--chart-2)"
-                    strokeWidth="1.25"
-                    strokeDasharray="2 3"
-                  />
-
-                  {/* Main solid blue line curve */}
-                  <path
-                    d="M 0,118 L 15,116 L 25,120 L 40,114 L 52,118 L 60,95 L 68,114 L 80,108 L 95,112 L 110,102 L 125,104 L 140,94 L 155,98 L 170,95 L 185,88 L 200,90 L 215,84 L 230,85 L 245,78 L 260,70 L 275,76 L 290,88 L 305,94 L 320,118 L 330,102 L 345,95 L 360,98 L 375,102 L 390,108 L 410,115 L 430,110 L 450,118 L 470,108 L 490,120 L 510,114 L 530,118 L 550,110 L 570,112 L 600,122"
-                    fill="none"
-                    stroke="var(--chart-1)"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              {/* X-Axis dates */}
-              <div className="absolute -bottom-1 left-8 right-2 flex justify-between text-[10px] font-medium text-muted-faint">
-                <span>Jul 1</span>
-                <span>Jul 7</span>
-                <span>Jul 14</span>
-                <span>Jul 21</span>
-                <span>Jul 28</span>
-              </div>
-            </div>
-
-            {/* Legend at bottom */}
-            <div className="mt-3 flex items-center justify-center gap-6 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-chart-1" />
-                <span className="text-muted-foreground">Jul 24, 2026</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-chart-2" />
-                <span className="text-muted-subtle">Jul 23, 2026</span>
-              </div>
-            </div>
-          </div>
+        <div className="lg:col-span-8">
+          <SalesOverTimeChart />
         </div>
 
         {/* Total sales breakdown (4 cols) */}
